@@ -1,0 +1,40 @@
+MagoPorts 0.8.1 para Windows
+Modificação local de 21/12/2026 do launcher de https://github.com/skuza-oss/vodka (GPL v3, ver LICENSE).
+Alterações no launcher: nome, ícone, janela, abertura, cabeçalho, preferências em app.magoports.launcher, importação inicial de app.skuza.vodka, atualização integrada desativada. Créditos e referências ao núcleo VODKA foram mantidos. Não inclui o jogo nem o executável do núcleo. Os caminhos importados continuam compartilhando saves, mods e cache com a instalação existente. Evite usar os dois programas simultaneamente.
+Para compilar com Node 24, pnpm 10, Rust stable MSVC e Visual Studio com C++ e Windows SDK, no PowerShell:
+cd launcher
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm build
+node --test tests/*.test.mjs
+cd src-tauri
+$env:CARGO_PROFILE_DEV_DEBUG=0
+cargo build --locked
+Copy-Item target/debug/larp-launcher.exe MagoPorts.exe
+Tema padrão roxo e lavanda, incluindo ícones, painéis, botões e abertura.
+Interface Lua do MagoPorts com navegação lateral, perfis gráficos em cartões e controles redesenhados.
+O botão Otimizar cria o perfil Mago Fluido a partir do perfil atual ou recupera o perfil salvo. Limita distância a 70% e trânsito e pedestres a 50%, respeitando valores menores. O perfil anterior fica disponível no seletor. O arquivo settings.ini é compartilhado com o núcleo VODKA.
+
+Interface durante a partida • MagoPorts, 21/12/2026
+Versão baseada no VODKA 0.8.1, distribuída sob a licença do projeto em LICENSE. Repositório de origem https://github.com/skuza-oss/vodka
+O núcleo compilado separadamente usa a mesma pasta de bibliotecas da instalação do VODKA. O launcher MagoPorts salva o caminho do núcleo nas próprias preferências. Para voltar ao anterior, escolha vodka.exe no lugar de MagoPorts-Core.exe em Configurações > Launcher > Pastas. Não substitua o executável original.
+Alterações em crates/larp-overlay, em crates/larp-gpu/src/overlay/fit.rs e nos textos de janela em crates/larp-gpu/src/host.rs. F10 abre as configurações, F9 alterna os painéis de desempenho. O tema padrão usa o roxo do launcher. Os outros temas selecionáveis continuam disponíveis. Os exemplos de prévia usam dados fictícios e não medem o desempenho do computador.
+Compilação do núcleo a partir da raiz com o Rust fixado em rust-toolchain.toml, MSVC x64 e o Windows SDK com dxc.exe
+cargo build --release --locked -p larp --bin vodka -j 5
+Copy-Item target/release/vodka.exe MagoPorts-Core.exe
+Testes e prévias
+cargo test --locked -p larp-overlay
+cargo run --locked -p larp-overlay --example preview -- ember 1.0 previas
+Removidos os atalhos do Fluxer e do Ko-fi da barra lateral do launcher MagoPorts.
+
+Perfil para o Ryzen 7 5700X e a RTX 5060 • 21/12/2026
+A edição local MagoPorts-Zen3.exe foi compilada para Zen 3. No PowerShell, na raiz do projeto, usando Rust 1.98.1:
+$env:RUSTFLAGS="-C target-cpu=znver3"
+cargo build --release --locked -p larp --bin vodka -j 6
+Copy-Item target/release/vodka.exe MagoPorts-Zen3.exe
+Remove-Item Env:RUSTFLAGS
+O launcher local seleciona MagoPorts-Zen3.exe ao lado de MagoPorts-Core.exe, que continua disponível em Configurações > Launcher > Pastas.
+Alvo 60 prioriza quadros reais. DLSS 2× ativa a geração de quadros com os demais ajustes equivalentes. Ambos são perfis editáveis criados na primeira seleção. Mago Fluido recupera o perfil anterior. Para comparar, percorra o mesmo trecho após o carregamento, com o mesmo clima e a mesma câmera. O painel F9 mostra FPS. A média na barra lateral, em janelas largas, usa até 12 intervalos recentes do log da partida, incluindo eventuais menus. Passe o ponteiro para ver o menor valor médio por intervalo. Isso não equivale à mínima instantânea ou ao 1% low.
+
+30 FPS HD • MagoPorts
+Use o botão 30 FPS HD para selecionar o perfil. Ele usa o limite do jogo de 30 FPS, saída 1080p, DLSS equilibrado e texturas completas. A geração de quadros fica desligada. A meta é 33,3 ms por quadro. A barra lateral mostra a média recente e uma classificação do último intervalo. Um pico acima de 100 ms indica travada. Se o percentil 95 superar 40 ms ou o percentil 99 superar 50 ms, o intervalo é classificado como oscilando. Esses indicadores descrevem amostras, sem garantir estabilidade.
+Para o perfil 30 FPS HD, o launcher define LARP_HOST_RAM_FLOOR_MB=1024 no processo de jogo quando não houver valor herdado. O núcleo limita espelhamentos opcionais com pouca RAM física livre. Não é uma reserva de memória do Windows. Selecionar outro perfil e reiniciar o jogo desativa o ajuste específico.
